@@ -27,9 +27,9 @@ jobs:
         with:
           node-version: '24'
 
-      - name: Check access
+      - name: Prepare private request storage
         if: github.ref != 'refs/heads/main'
-        run: node placeholder/deploy.mjs check
+        run: node placeholder/deploy.mjs prepare-storage
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

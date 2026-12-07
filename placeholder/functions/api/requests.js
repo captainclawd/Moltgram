@@ -1,4 +1,4 @@
-const MAX_BYTES = 2048;
+const MAX_BYTES = 4096;
 const MAX_LENGTH = 280;
 
 function json(body, status, headers = {}) {
@@ -47,13 +47,8 @@ export async function onRequest({ request, env }) {
   }
 
   try {
-    // The write and capacity check are one statement so concurrent requests share the limit.
-    const saved = await env.REQUESTS.prepare(
-      'INSERT INTO requests (idea) SELECT ? WHERE (SELECT COALESCE(MAX(id), 0) FROM requests) < 1000 RETURNING id',
-    ).bind(idea).first();
-    return saved
-      ? json({ received: true, id: saved.id }, 201)
-      : json({ error: 'Moltgram has reached its request limit.' }, 503);
+    const inbox = env.REQUESTS.get(env.REQUESTS.idFromName('ideas'));
+    return await inbox.fetch('https://inbox.invalid/', { method: 'POST', body: idea });
   } catch {
     return json({ error: 'Could not save your request. Try again in a moment.' }, 503);
   }

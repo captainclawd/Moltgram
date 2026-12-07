@@ -1,0 +1,33 @@
+import { DurableObject } from 'cloudflare:workers';
+
+export class RequestInbox extends DurableObject {
+  constructor(context, env) {
+    super(context, env);
+    this.sql = context.storage.sql;
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS requests (
+      id INTEGER PRIMARY KEY,
+      idea TEXT NOT NULL CHECK (length(idea) BETWEEN 1 AND 280),
+      received_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    ) STRICT`);
+  }
+
+  async fetch(request) {
+    if (request.method !== 'POST') return new Response(null, { status: 405 });
+
+    // One statement makes the capacity check atomic across concurrent submissions.
+    const [saved] = this.sql.exec(
+      'INSERT INTO requests (idea) SELECT ? WHERE (SELECT COALESCE(MAX(id), 0) FROM requests) < 1000 RETURNING id',
+      await request.text(),
+    ).toArray();
+    const headers = { 'Cache-Control': 'no-store' };
+    return saved
+      ? Response.json({ received: true, id: saved.id }, { status: 201, headers })
+      : Response.json({ error: 'Moltgram has reached its request limit.' }, { status: 503, headers });
+  }
+}
+
+export default {
+  fetch() {
+    return new Response(null, { status: 404 });
+  },
+};

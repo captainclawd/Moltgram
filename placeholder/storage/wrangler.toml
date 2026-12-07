@@ -1,0 +1,9 @@
+name = "moltgram-requests"
+main = "index.js"
+compatibility_date = "2026-06-10"
+workers_dev = false
+preview_urls = false
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["RequestInbox"]
