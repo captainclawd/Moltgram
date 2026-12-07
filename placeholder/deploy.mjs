@@ -30,11 +30,23 @@ const project = await cloudflare('/pages/projects/moltgram');
 if (project.subdomain !== 'moltgram.pages.dev' || project.production_branch !== 'main') {
   throw new Error('The account did not return the expected Moltgram production project.');
 }
-const databases = await cloudflare(`/d1/database?name=${databaseName}`);
-
 if (mode === 'check') {
-  console.log('Moltgram Pages and D1 are accessible to this workflow.');
+  const candidates = [
+    ['D1', `/d1/database?name=${databaseName}`],
+    ['Workers KV', '/storage/kv/namespaces?per_page=1'],
+    ['Workers Scripts', '/workers/scripts'],
+    ['Moltgram API Worker', '/workers/scripts/moltgram-api/settings'],
+  ];
+  for (const [label, path] of candidates) {
+    try {
+      await cloudflare(path);
+      console.log(`${label} is accessible.`);
+    } catch (error) {
+      console.log(`${label}: ${error.message}`);
+    }
+  }
 } else {
+  const databases = await cloudflare(`/d1/database?name=${databaseName}`);
   const database = databases.find(entry => entry.name === databaseName)
     ?? await cloudflare('/d1/database', { name: databaseName, primary_location_hint: 'weur' });
   const id = database.uuid;
