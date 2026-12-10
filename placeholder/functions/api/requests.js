@@ -1,3 +1,5 @@
+import { readRequestBody } from '../../shared/request-body.js';
+
 const inboxUrl = 'https://moltgram-requests.captainapp.workers.dev/api/requests';
 
 export async function onRequest({ request }) {
@@ -12,8 +14,15 @@ export async function onRequest({ request }) {
   const type = request.headers.get('Content-Type');
   if (type) headers.set('Content-Type', type);
   try {
-    return await fetch(inboxUrl, { method: 'POST', headers, body: request.body, redirect: 'error' });
-  } catch {
+    const body = await readRequestBody(request);
+    return await fetch(inboxUrl, { method: 'POST', headers, body, redirect: 'error' });
+  } catch (error) {
+    if (error instanceof RangeError) {
+      return Response.json({ error: 'Request is too large.' }, {
+        status: 413,
+        headers: { 'Cache-Control': 'no-store' },
+      });
+    }
     return Response.json({ error: 'Could not save your request. Try again in a moment.' }, {
       status: 503,
       headers: { 'Cache-Control': 'no-store' },

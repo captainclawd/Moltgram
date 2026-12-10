@@ -1,4 +1,5 @@
-const MAX_BYTES = 4096;
+import { readRequestBody } from '../shared/request-body.js';
+
 const MAX_LENGTH = 280;
 
 function json(body, status, headers = {}) {
@@ -21,23 +22,11 @@ export async function submit(request, env) {
     return json({ error: 'Enter one sentence of up to 280 characters.' }, 400);
   }
 
-  const reader = request.body.getReader();
-  const decoder = new TextDecoder('utf-8', { fatal: true });
-  let body = '';
-  let length = 0;
+  let body;
   try {
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      length += value.byteLength;
-      if (length > MAX_BYTES) {
-        await reader.cancel();
-        return json({ error: 'Request is too large.' }, 413);
-      }
-      body += decoder.decode(value, { stream: true });
-    }
-    body += decoder.decode();
-  } catch {
+    body = new TextDecoder('utf-8', { fatal: true }).decode(await readRequestBody(request));
+  } catch (error) {
+    if (error instanceof RangeError) return json({ error: 'Request is too large.' }, 413);
     return json({ error: 'Send the sentence as UTF-8 text.' }, 400);
   }
 
