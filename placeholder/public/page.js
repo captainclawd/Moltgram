@@ -11,6 +11,7 @@ form.addEventListener('submit', async (event) => {
   try {
     const response = await fetch(form.action, {
       method: 'POST',
+      credentials: 'omit',
       body: new URLSearchParams(new FormData(form)),
     });
     const result = await response.json();

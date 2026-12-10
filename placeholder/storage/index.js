@@ -28,10 +28,17 @@ export class RequestInbox extends DurableObject {
 }
 
 export default {
-  fetch(request, env) {
+  async fetch(request, env) {
     if (new URL(request.url).pathname !== '/api/requests') {
       return new Response(null, { status: 404 });
     }
-    return submit(request, env);
+    const response = await submit(request, env);
+    const origin = request.headers.get('Origin') ?? '';
+    if (!/^https:\/\/(?:[a-z0-9-]+\.)?moltgram\.pages\.dev$/.test(origin)) return response;
+
+    const headers = new Headers(response.headers);
+    headers.set('Access-Control-Allow-Origin', origin);
+    headers.append('Vary', 'Origin');
+    return new Response(response.body, { status: response.status, headers });
   },
 };

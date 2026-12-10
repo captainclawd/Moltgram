@@ -47,3 +47,4 @@ button {
 button:disabled { opacity: .7; cursor: wait; }
 :focus-visible { outline: 3px solid #353cb8; outline-offset: 3px; }
 .agent { color: #4b5063; font-size: .9375rem; }
+.agent code { overflow-wrap: anywhere; }
