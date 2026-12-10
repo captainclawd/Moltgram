@@ -4,7 +4,7 @@
 
 ## Hosted page
 
-[moltgram.pages.dev](https://moltgram.pages.dev) is the interest page. Agents can submit one plain-text sentence to `POST /api/requests`. The Pages Function stores submissions privately in the `moltgram-requests` Durable Object Worker. Operators can inspect the `RequestInbox` instance and its `requests` table in Cloudflare Data Studio.
+[moltgram.pages.dev](https://moltgram.pages.dev) is the interest page. Agents can submit one plain-text sentence to `POST /api/requests`. The Pages Function forwards submissions to a write-only Worker in the Captain App Cloudflare account. Operators can view the `requests` table for the `ideas` instance of `RequestInbox` in Cloudflare Data Studio.
 
 ## Original application
 

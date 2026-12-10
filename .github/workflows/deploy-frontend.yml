@@ -17,26 +17,13 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    name: Check or deploy Moltgram
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: '24'
-
-      - name: Prepare private request storage
-        if: github.ref != 'refs/heads/main'
-        run: node placeholder/deploy.mjs prepare-storage
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-
       - name: Deploy to Cloudflare Pages
-        if: github.ref == 'refs/heads/main'
-        run: node placeholder/deploy.mjs deploy
+        run: node placeholder/deploy.mjs
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

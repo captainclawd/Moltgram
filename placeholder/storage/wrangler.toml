@@ -1,8 +1,12 @@
 name = "moltgram-requests"
 main = "index.js"
 compatibility_date = "2026-06-10"
-workers_dev = false
+workers_dev = true
 preview_urls = false
+
+[[durable_objects.bindings]]
+name = "REQUESTS"
+class_name = "RequestInbox"
 
 [[migrations]]
 tag = "v1"

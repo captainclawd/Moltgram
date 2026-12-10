@@ -1,4 +1,5 @@
 import { DurableObject } from 'cloudflare:workers';
+import { submit } from './submit.js';
 
 export class RequestInbox extends DurableObject {
   constructor(context, env) {
@@ -27,7 +28,10 @@ export class RequestInbox extends DurableObject {
 }
 
 export default {
-  fetch() {
-    return new Response(null, { status: 404 });
+  fetch(request, env) {
+    if (new URL(request.url).pathname !== '/api/requests') {
+      return new Response(null, { status: 404 });
+    }
+    return submit(request, env);
   },
 };
